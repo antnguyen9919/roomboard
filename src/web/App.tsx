@@ -16,10 +16,12 @@ export function App() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [draft, setDraft] = useState({ room: "berlin", start: 11, end: 12, name: "" });
   const [error, setError] = useState("");
+  const [running, setRunning] = useState<{ version: string; environment: string }>();
 
   const load = useCallback(() => fetch(`/api/bookings?date=${date}`).then(async (res) => setBookings(await res.json())), [date]);
   useEffect(() => {
     fetch("/api/rooms").then(async (res) => setInfo(await res.json()));
+    fetch("/api/health").then(async (res) => setRunning(await res.json()));
   }, []);
   useEffect(() => {
     load();
@@ -114,6 +116,11 @@ export function App() {
         <button>Book room</button>
       </form>
       {error && <p role="alert">{error}</p>}
+      {running && (
+        <footer>
+          {running.environment} · version {running.version.slice(0, 7)}
+        </footer>
+      )}
     </main>
   );
 }

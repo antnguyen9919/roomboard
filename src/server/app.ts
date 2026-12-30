@@ -6,6 +6,13 @@ import { book, bookingsOn, cancel, CLOSES, newBooking, OPENS, ROOMS } from "./bo
 export function createApp(db: DatabaseSync) {
   const app = new Hono();
 
+  // Which version runs here, and can it read its database? The pipeline asks after each deployment.
+  app.get("/api/health", (c) => {
+    db.prepare("SELECT COUNT(*) FROM bookings").get();
+    c.header("Cache-Control", "no-store");
+    return c.json({ version: process.env.APP_VERSION ?? "development", environment: process.env.APP_ENV ?? "local" });
+  });
+
   app.get("/api/rooms", (c) => c.json({ rooms: ROOMS, opens: OPENS, closes: CLOSES }));
 
   app.get("/api/bookings", (c) => {

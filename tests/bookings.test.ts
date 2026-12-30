@@ -68,3 +68,7 @@ it("adds the demo data only to an empty database", async () => {
 it("lists the rooms", async () => {
   expect((await (await app.request("/api/rooms")).json()).rooms).toHaveLength(4);
 });
+
+it("reports its version", async () => {
+  expect(await (await app.request("/api/health")).json()).toMatchObject({ version: "development" });
+});
