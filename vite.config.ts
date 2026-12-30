@@ -6,5 +6,10 @@ export default defineConfig({
   plugins: [react()],
   build: { outDir: "../../dist", emptyOutDir: true },
   server: { proxy: { "/api": "http://localhost:3000" } },
-  test: { root: ".", include: ["tests/**/*.test.ts"] },
+  test: {
+    root: ".",
+    include: ["tests/**/*.test.ts"],
+    // Quality gate of the pipeline: the server logic stays covered.
+    coverage: { include: ["src/server/**"], reporter: ["text"], thresholds: { statements: 80, branches: 80 } },
+  },
 });

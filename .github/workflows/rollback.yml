@@ -1,0 +1,44 @@
+name: Rollback
+
+# Puts an earlier image back into production: no new build, same approval, same smoke test.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Full commit SHA of the version to go back to
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency: production
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  rollback:
+    name: Roll back production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Find the image of this version
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo "DIGEST=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest.Digest}}' | tr -d '"')" >> "$GITHUB_ENV"
+      - name: Deploy this image again
+        env:
+          HOOK: ${{ secrets.DEPLOY_HOOK }}
+        run: curl -fsS -o /dev/null -G -X POST "$HOOK" --data-urlencode "imgURL=$IMAGE@$DIGEST"
+      - name: Smoke test
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: ./scripts/smoke-test.sh "$APP_URL" "$VERSION"
