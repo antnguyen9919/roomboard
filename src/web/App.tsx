@@ -109,7 +109,7 @@ export function App() {
         </label>
         <label>
           From
-          <select value={draft.start} onChange={(e) => setDraft({ ...draft, start: Number(e.target.value) })}>
+          <select value={draft.start} onChange={(e) => setDraft({ ...draft, end: Number(e.target.value) + 1 })}>
             {hours.map((hour) => (
               <option key={hour} value={hour}>
                 {clock(hour)}
