@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     root: ".",
     include: ["tests/**/*.test.ts"],
-    // Quality gate of the pipeline: the server logic stays covered.
-    coverage: { include: ["src/server/**"], reporter: ["text"], thresholds: { statements: 80, branches: 80 } },
+    // Quality gate of the pipeline: the logic stays covered.
+    coverage: { include: ["src/server/**", "src/web/*.ts"], reporter: ["text"], thresholds: { statements: 80, branches: 80 } },
   },
 });

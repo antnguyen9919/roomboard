@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Booking } from "../server/bookings.ts";
+import { moveStart } from "./draft.ts";
 
 interface Rooms {
   rooms: { id: string; name: string; seats: number }[];
@@ -109,7 +110,7 @@ export function App() {
         </label>
         <label>
           From
-          <select value={draft.start} onChange={(e) => setDraft({ ...draft, end: Number(e.target.value) + 1 })}>
+          <select value={draft.start} onChange={(e) => setDraft(moveStart(draft, Number(e.target.value), info.closes))}>
             {hours.map((hour) => (
               <option key={hour} value={hour}>
                 {clock(hour)}
