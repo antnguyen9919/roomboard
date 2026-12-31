@@ -31,7 +31,7 @@ export const newBooking = z
   .refine((booking) => booking.start < booking.end, { message: "The end must be after the start", path: ["end"] });
 
 /** Two bookings overlap when each one starts before the other one ends. */
-export const overlaps = (a: Pick<Booking, "start" | "end">, b: Pick<Booking, "start" | "end">) => a.start < b.end && b.start < a.end;
+export const overlaps = (a: Pick<Booking, "start" | "end">, b: Pick<Booking, "start" | "end">) => a.start < b.end && b.start > a.start;
 
 export function bookingsOn(db: DatabaseSync, date: string): Booking[] {
   return db.prepare("SELECT * FROM bookings WHERE date = ? ORDER BY room, start").all(date) as unknown as Booking[];
