@@ -8,6 +8,7 @@ interface Rooms {
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
+const shift = (date: string, days: number) => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
 const clock = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
 export function App() {
@@ -49,7 +50,15 @@ export function App() {
     <main>
       <header>
         <h1>RoomBoard</h1>
-        <input type="date" aria-label="Day" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+        <nav>
+          <button aria-label="Previous day" onClick={() => setDate(shift(date, -1))}>
+            ‹
+          </button>
+          <input type="date" aria-label="Day" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+          <button aria-label="Next day" onClick={() => setDate(shift(date, 1))}>
+            ›
+          </button>
+        </nav>
       </header>
 
       <section className="board" style={{ gridTemplateColumns: `9rem repeat(${hours.length}, minmax(3.2rem, 1fr))` }}>
