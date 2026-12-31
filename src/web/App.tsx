@@ -16,6 +16,7 @@ export function App() {
   const [date, setDate] = useState(today);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [draft, setDraft] = useState({ room: "berlin", start: 11, end: 12, name: "" });
+  const [people, setPeople] = useState(1);
   const [error, setError] = useState("");
   const [running, setRunning] = useState<{ version: string; environment: string }>();
 
@@ -51,6 +52,14 @@ export function App() {
       <header>
         <h1>RoomBoard</h1>
         <nav>
+          <select aria-label="Room size" value={people} onChange={(e) => setPeople(Number(e.target.value))}>
+            <option value={1}>All rooms</option>
+            {[6, 10, 16].map((seats) => (
+              <option key={seats} value={seats}>
+                {seats} seats or more
+              </option>
+            ))}
+          </select>
           <button aria-label="Previous day" onClick={() => setDate(shift(date, -1))}>
             ‹
           </button>
@@ -68,7 +77,7 @@ export function App() {
             {clock(hour)}
           </span>
         ))}
-        {info.rooms.map((room, row) => (
+        {info.rooms.filter((room) => room.seats >= people).map((room, row) => (
           <div key={room.id} className="row">
             <span className="room" style={{ gridRow: row + 2 }}>
               <b>{room.name}</b> {room.seats} seats
